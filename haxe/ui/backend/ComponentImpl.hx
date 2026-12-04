@@ -196,6 +196,11 @@ class ComponentImpl extends ComponentBase {
      */
     public var renderCacheDirty:Bool = true;
 
+    /**
+     * Set on the root component when a clip rect in its tree might need applying again.
+     */
+    public var clipRectsDirty:Bool = true;
+
     private var _drawingUncached:Bool = false;
 
     public function drawUncached():Void {
@@ -210,6 +215,7 @@ class ComponentImpl extends ComponentBase {
             c = c.parentComponent;
         }
         c.renderCacheDirty = true;
+        c.clipRectsDirty = true;
     }
 
     private var _lastRenderLeft:Float = 0;
@@ -916,10 +922,15 @@ class ComponentImpl extends ComponentBase {
         }
         checkRenderChanges();
 
+        if (_updates > 2 && asComponent.hidden) {
+            return;
+        }
+
         super.update(elapsed);
 
-        // only the root component will start the applyClipRect() chain
-        if (parentComponent == null) {
+        // only the root component will start the applyClipRect() chain, and only when something in the tree changed
+        if (parentComponent == null && clipRectsDirty) {
+            clipRectsDirty = false;
             // this needs to be called after super.update() so the children's positions
             // get updated before clipping them
             applyClipRect();
@@ -932,7 +943,9 @@ class ComponentImpl extends ComponentBase {
         }
 
         for (c in childComponents) {
-            c.applyClipRect();
+            if (!c.hidden) {
+                c.applyClipRect();
+            }
         }
     }
 
