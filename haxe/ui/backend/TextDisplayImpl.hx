@@ -16,6 +16,7 @@ class TextDisplayImpl extends TextBase {
         tf.pixelPerfectRender = true;
         tf.autoSize = true;
         tf.active = false;
+        tf.shader = ComponentImpl.sharedShader;
     }
     
     private override function validateData() {

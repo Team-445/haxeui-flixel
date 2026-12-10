@@ -4,6 +4,7 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.math.FlxRect;
+import flixel.system.FlxAssets.FlxShader;
 import flixel.text.FlxText.FlxTextBorderStyle;
 import haxe.ui.Toolkit;
 import haxe.ui.backend.TextInputImpl.TextInputEvent;
@@ -27,6 +28,18 @@ class ComponentImpl extends ComponentBase {
 
     private var _surface:FlxSprite;
 
+    /**
+     * A shared shader for all components. This is used to apply the component's clip rect to the surface.
+     */
+    public static var sharedShader(get, null):FlxShader;
+
+    static function get_sharedShader():FlxShader {
+        if (sharedShader == null) {
+            sharedShader = new FlxShader();
+        }
+        return sharedShader;
+    }
+
     private var asComponent:Component;
 
     public function new() {
@@ -49,6 +62,7 @@ class ComponentImpl extends ComponentBase {
         _surface.pixelPerfectRender = true;
         _surface.active = false;
         _surface.visible = false;
+        _surface.shader = sharedShader;
         add(_surface);
 
         //recursiveReady();
