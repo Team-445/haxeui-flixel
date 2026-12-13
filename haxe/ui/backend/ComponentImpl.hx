@@ -40,8 +40,6 @@ class ComponentImpl extends ComponentBase {
         return sharedShader;
     }
 
-    private var asComponent:Component;
-
     public function new() {
         super();
         _eventMap = new Map<String, UIEvent->Void>();
@@ -49,8 +47,6 @@ class ComponentImpl extends ComponentBase {
         this.pixelPerfectRender = true;
         this.moves = false;
         superVisible(false);
-
-        asComponent = cast(this, Component);
 
         if (Platform.instance.isMobile) {
             asComponent.addClass(":mobile");

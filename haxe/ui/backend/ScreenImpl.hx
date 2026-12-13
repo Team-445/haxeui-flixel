@@ -29,10 +29,12 @@ class ScreenImpl extends ScreenBase {
         MouseHelper.init();
         KeyboardHelper.init();
 
+		#if !good_engine
         FlxG.signals.postGameStart.add(onPostGameStart);
         FlxG.signals.preStateSwitch.add(onPreStateSwitch);
         FlxG.signals.postStateSwitch.add(onPostStateSwitch);
         FlxG.signals.preStateCreate.add(onPreStateCreate);
+		#end
         onPostStateSwitch();
 
         addResizeHandler();
