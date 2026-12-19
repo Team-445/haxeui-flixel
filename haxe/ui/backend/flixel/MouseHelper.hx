@@ -5,6 +5,7 @@ import haxe.ui.core.Component;
 import haxe.ui.core.Platform;
 import haxe.ui.core.Screen;
 import haxe.ui.events.MouseEvent;
+import flixel.util.FlxSignal;
 
 @:structInit
 class MouseCallback {
@@ -47,7 +48,9 @@ class MouseHelper {
 
         FlxG.stage.addEventListener(openfl.events.MouseEvent.MOUSE_WHEEL, onMouseWheel);
 
+		#if !good_engine
         FlxG.signals.preStateSwitch.add(onPreStateSwitched);
+		#end
     }
     
     public static function notify(event:String, callback:MouseEvent->Void, priority:Int = 5) {
@@ -191,7 +194,9 @@ class MouseHelper {
         dispatchEvent(event, target);
     }
 
+	public static var onDispatchEvent = new FlxTypedSignal<(event:MouseEvent, target:Dynamic)->Void>();
     private static function dispatchEvent(event:MouseEvent, target:Dynamic) {
+		onDispatchEvent.dispatch(event, target);
         if ((target is Component)) {
             var c:Component = cast target;
             // recreate a bubbling effect, so components will pass events onto their parents
@@ -240,7 +245,8 @@ class MouseHelper {
             if (c.style != null && c.style.pointerEvents == "none") {
                 continue;
             }
-            if (c.state == StateHelper.currentState) {
+			
+            #if !good_engine if (c.state == StateHelper.currentState) #end {
                 return c;
             }
         }
